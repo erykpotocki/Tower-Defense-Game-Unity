@@ -1,11 +1,11 @@
 {
-  "release": "f4075208bce0048770fd26f13e4b054098c4d8a1f807312cd180cfb685c5f008",
+  "release": "8cdd3db5ae9083cc74ed22f2897cb9efd7d84fbe61b52115173fc452f5d79fab",
   "files": [
-    "Build/06f500dd676135db8507840d91205459.data.unityweb",
-    "Build/77b282b395260667a22df957176fae0a.framework.js.unityweb",
+    "Build/3cd16e20b535316a2d8d218d289b6e44.data.unityweb",
+    "Build/7697e750aafa9a98f9470fcccaed6a38.wasm.unityweb",
     "Build/88915a79fa38103d293499bc215d2d5f.jpg",
-    "Build/9894b6d51556e22f900d8e3c903aa8e9.wasm.unityweb",
-    "Build/d304b94dd4c22b7b820af853c1337bfa.loader.js",
+    "Build/89cba0652b42e5294993b056993b9456.loader.js",
+    "Build/9407c7f78201580604abf72f64d28e8e.framework.js.unityweb",
     "icons/apple-touch-icon.png",
     "icons/icon-192.png",
     "icons/icon-512.png",
@@ -13,5 +13,11 @@
     "manifest.webmanifest",
     "orientation.js",
     "style.css"
+  ],
+  "eraPacks": [
+    "StreamingAssets/Eras/era-0-f574f200566b6c6f5348.bundle",
+    "StreamingAssets/Eras/era-1-e282004047952eb16fb3.bundle",
+    "StreamingAssets/Eras/era-2-a17d7c985f2b8071984d.bundle",
+    "StreamingAssets/Eras/era-3-dcd03d58869e1f81f77c.bundle"
   ]
 }

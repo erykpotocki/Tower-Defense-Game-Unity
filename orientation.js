@@ -217,6 +217,14 @@
   document.addEventListener("focusout",function(){
     Promise.resolve().then(function(){if(!editable(document.activeElement)){inputLayout=null;refresh();}});
   },true);
+  function enterOnLoaderTap(event) {
+    const loader = document.getElementById("loading-screen");
+    if (!isMobile || !loader || loader.hidden || !loader.contains(event.target) ||
+        !state.rotated || event.target.closest("button,summary,a") ||
+        typeof screenInfo.orientation?.lock !== "function") return;
+    window.towerEnterLandscape();
+  }
+  nativeAdd("click",enterOnLoaderTap,{capture:true,passive:true});
   nativeAdd("pointerdown",function(){requestLock(false);},{capture:true,passive:true});
   refresh();
   requestLock(false);

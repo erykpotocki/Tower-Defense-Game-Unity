@@ -1,8 +1,9 @@
 "use strict";
-const RELEASE = "f4075208bce0048770fd26f13e4b054098c4d8a1f807312cd180cfb685c5f008";
+const RELEASE = "8cdd3db5ae9083cc74ed22f2897cb9efd7d84fbe61b52115173fc452f5d79fab";
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = "tower-pwa-" + encodeURIComponent(SCOPE.pathname) + "-";
 const CACHE_NAME = PREFIX + RELEASE;
+const PACK_CACHE = PREFIX + "era-packs";
 const INFO_URL = new URL("__pwa_cache_info__", SCOPE).href;
 const CORE_FILES = ["./", "index.html", "style.css", "orientation.js", "manifest.webmanifest", "offline-assets.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
@@ -64,7 +65,7 @@ self.addEventListener("install", function (event) {
 self.addEventListener("activate", function (event) {
   event.waitUntil((async function () {
     // Keep one prior complete release so an already-open tab can still use its hashed assets.
-    const names = (await caches.keys()).filter(function (name) { return name.startsWith(PREFIX) && name !== CACHE_NAME; });
+    const names = (await caches.keys()).filter(function (name) { return name.startsWith(PREFIX) && name !== CACHE_NAME && name !== PACK_CACHE; });
     const old = [];
     for (const name of names) {
       const cache = await caches.open(name);
@@ -97,6 +98,24 @@ async function navigation(request) {
     new Response("Gra nie jest jeszcze gotowa offline. Otwórz ją raz przy działającym połączeniu.",
       {status: 503, headers: {"Content-Type": "text/plain; charset=utf-8"}});
 }
+async function eraPack(request) {
+  // A content hash in the URL lets completed packs survive both restarts and game updates.
+  let cache;
+  try {
+    cache = await caches.open(PACK_CACHE);
+    const cached = await cache.match(request, {ignoreSearch: true});
+    if (cached) return cached;
+  } catch (_) {}
+  const response = await fetch(request);
+  if (cache && usable(response)) {
+    try {
+      await cache.put(request, response.clone());
+      const files = await cache.keys();
+      for (const old of files.slice(0, Math.max(0, files.length - 16))) await cache.delete(old);
+    } catch (_) {}
+  }
+  return response;
+}
 self.addEventListener("fetch", function (event) {
   const request = event.request;
   const url = new URL(request.url);
@@ -107,6 +126,10 @@ self.addEventListener("fetch", function (event) {
     return;
   }
   const relative = url.pathname.slice(SCOPE.pathname.length);
+  if (/^StreamingAssets\/Eras\/era-[0-3]-[0-9a-f]{20}\.bundle$/.test(relative)) {
+    event.respondWith(eraPack(request));
+    return;
+  }
   const streaming = relative.startsWith("StreamingAssets/");
   const allowed = relative.startsWith("Build/") || streaming || relative.startsWith("icons/") ||
     relative === "style.css" || relative === "orientation.js" || relative === "manifest.webmanifest" || relative === "offline-assets.json";
