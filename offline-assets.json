@@ -1,5 +1,5 @@
 {
-  "release": "8cdd3db5ae9083cc74ed22f2897cb9efd7d84fbe61b52115173fc452f5d79fab",
+  "release": "15fb0d5442076d688c9c0bfbd06a4c2378ceb682a8cddbc409ecebf9741b4784",
   "files": [
     "Build/3cd16e20b535316a2d8d218d289b6e44.data.unityweb",
     "Build/7697e750aafa9a98f9470fcccaed6a38.wasm.unityweb",
@@ -12,6 +12,7 @@
     "icons/maskable-512.png",
     "manifest.webmanifest",
     "orientation.js",
+    "startup-download.js",
     "style.css"
   ],
   "eraPacks": [

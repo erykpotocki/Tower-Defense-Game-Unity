@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl" data-release="8cdd3db5ae9083cc74ed22f2897cb9efd7d84fbe61b52115173fc452f5d79fab">
+<html lang="pl" data-release="15fb0d5442076d688c9c0bfbd06a4c2378ceb682a8cddbc409ecebf9741b4784">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-visual">
@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-title" content="Ageward">
   <meta name="description" content="Broń zamku przed dinozaurami, rozwijaj wyposażenie i przechodź kolejne etapy.">
   <title>Ageward</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=8cdd3db5ae9083cc74ed22f2897cb9efd7d84fbe61b52115173fc452f5d79fab">
+  <link rel="manifest" href="./manifest.webmanifest?v=15fb0d5442076d688c9c0bfbd06a4c2378ceb682a8cddbc409ecebf9741b4784">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=8cdd3db5ae9083cc74ed22f2897cb9efd7d84fbe61b52115173fc452f5d79fab">
+  <link rel="stylesheet" href="./style.css?v=15fb0d5442076d688c9c0bfbd06a4c2378ceb682a8cddbc409ecebf9741b4784">
 </head>
 <body>
   <main id="game-viewport">
@@ -35,11 +35,13 @@
       <details id="error-details" hidden><summary>Szczegóły błędu</summary><pre id="error-text"></pre></details>
     </div>
   </section>
-  <script src="./orientation.js?v=8cdd3db5ae9083cc74ed22f2897cb9efd7d84fbe61b52115173fc452f5d79fab"></script>
+  <script src="./orientation.js?v=15fb0d5442076d688c9c0bfbd06a4c2378ceb682a8cddbc409ecebf9741b4784"></script>
+  <script src="./startup-download.js?v=15fb0d5442076d688c9c0bfbd06a4c2378ceb682a8cddbc409ecebf9741b4784"></script>
 <script>
 (function () {
   "use strict";
-  const RELEASE = "8cdd3db5ae9083cc74ed22f2897cb9efd7d84fbe61b52115173fc452f5d79fab";
+  const RELEASE = "15fb0d5442076d688c9c0bfbd06a4c2378ceb682a8cddbc409ecebf9741b4784";
+  const STARTUP_BYTES = {"data":69714095,"wasm":12754203};
   const base = new URL("./", window.location.href);
   const canvas = document.getElementById("unity-canvas");
   const loading = document.getElementById("loading-screen");
@@ -157,7 +159,26 @@
       showFailure("Plik uruchamiający Unity nie został poprawnie załadowany.");
       return;
     }
+    let measured = false;
+    const format = bytes => (bytes / (1024 * 1024)).toFixed(1).replace(".", ",") + " MiB";
+    const finish = window.agewardStartup ? window.agewardStartup(base, [
+      [config.dataUrl, STARTUP_BYTES.data],
+      [config.codeUrl, STARTUP_BYTES.wasm]
+    ], function (done, total) {
+      measured = true;
+      const percent = Math.min(99, Math.floor(done / total * 100));
+      progress.style.width = percent + "%";
+      progressTrack.setAttribute("aria-valuenow", String(percent));
+      status.textContent = done >= total ? "Uruchamianie gry…" :
+        "Pobieranie plików gry… " + percent + "% · " + format(done) + " / " + format(total);
+    }, function () {
+      status.textContent = "Wznawianie pobierania…";
+    }) : function () { return Promise.resolve(); };
     createUnityInstance(canvas, config, function (value) {
+      if (measured) {
+        if (value >= .9) status.textContent = "Uruchamianie gry…";
+        return;
+      }
       const percent = Math.min(99, Math.round(Math.max(0, Math.min(1, value)) * 100));
       progress.style.width = percent + "%";
       progressTrack.setAttribute("aria-valuenow", String(percent));
@@ -173,9 +194,9 @@
         if (failed) return;
         loading.hidden = true;
         canvas.focus();
-        prepareOffline();
+        finish(true).then(prepareOffline);
       }); });
-    }).catch(showFailure);
+    }).catch(function (error) { finish(false); showFailure(error); });
   };
   document.body.appendChild(script);
 })();

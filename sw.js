@@ -1,11 +1,11 @@
 "use strict";
-const RELEASE = "8cdd3db5ae9083cc74ed22f2897cb9efd7d84fbe61b52115173fc452f5d79fab";
+const RELEASE = "15fb0d5442076d688c9c0bfbd06a4c2378ceb682a8cddbc409ecebf9741b4784";
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = "tower-pwa-" + encodeURIComponent(SCOPE.pathname) + "-";
 const CACHE_NAME = PREFIX + RELEASE;
 const PACK_CACHE = PREFIX + "era-packs";
 const INFO_URL = new URL("__pwa_cache_info__", SCOPE).href;
-const CORE_FILES = ["./", "index.html", "style.css", "orientation.js", "manifest.webmanifest", "offline-assets.json",
+const CORE_FILES = ["./", "index.html", "style.css", "orientation.js", "startup-download.js", "manifest.webmanifest", "offline-assets.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 
 function scopedUrl(path) {
@@ -31,7 +31,8 @@ async function precache() {
   const manifest = await response.json();
   if (manifest.release !== RELEASE || !Array.isArray(manifest.files))
     throw new Error("Offline asset list does not match this release.");
-  const urls = Array.from(new Set(CORE_FILES.concat(manifest.files).map(scopedUrl)));
+  const smallFiles = manifest.files.filter(file => !/^Build\/.*\.(data|wasm)\.unityweb$/.test(file));
+  const urls = Array.from(new Set(CORE_FILES.concat(smallFiles).map(scopedUrl)));
   const cache = await caches.open(CACHE_NAME);
   let next = 0;
   let done = 0;
@@ -132,7 +133,7 @@ self.addEventListener("fetch", function (event) {
   }
   const streaming = relative.startsWith("StreamingAssets/");
   const allowed = relative.startsWith("Build/") || streaming || relative.startsWith("icons/") ||
-    relative === "style.css" || relative === "orientation.js" || relative === "manifest.webmanifest" || relative === "offline-assets.json";
+    relative === "style.css" || relative === "orientation.js" || relative === "startup-download.js" || relative === "manifest.webmanifest" || relative === "offline-assets.json";
   if (!allowed) return;
   const version = url.searchParams.get("v") || RELEASE;
   event.respondWith((async function () {
