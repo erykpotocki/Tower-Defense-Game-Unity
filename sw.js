@@ -1,11 +1,11 @@
 "use strict";
-const RELEASE = "15fb0d5442076d688c9c0bfbd06a4c2378ceb682a8cddbc409ecebf9741b4784";
+const RELEASE = "0ed830f3ac62e4bfe8ce7f9f004f642b0d301f5a163212373f4b970897555b52";
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = "tower-pwa-" + encodeURIComponent(SCOPE.pathname) + "-";
 const CACHE_NAME = PREFIX + RELEASE;
 const PACK_CACHE = PREFIX + "era-packs";
 const INFO_URL = new URL("__pwa_cache_info__", SCOPE).href;
-const CORE_FILES = ["./", "index.html", "style.css", "orientation.js", "startup-download.js", "manifest.webmanifest", "offline-assets.json",
+const CORE_FILES = ["./", "index.html", "style.css", "orientation.js", "startup-download.js", "startup-lz4.js", "startup-parts.js", "startup-parts.json", "manifest.webmanifest", "offline-assets.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 
 function scopedUrl(path) {
@@ -133,7 +133,7 @@ self.addEventListener("fetch", function (event) {
   }
   const streaming = relative.startsWith("StreamingAssets/");
   const allowed = relative.startsWith("Build/") || streaming || relative.startsWith("icons/") ||
-    relative === "style.css" || relative === "orientation.js" || relative === "startup-download.js" || relative === "manifest.webmanifest" || relative === "offline-assets.json";
+    relative === "style.css" || relative === "orientation.js" || relative === "startup-download.js" || relative === "startup-lz4.js" || relative === "startup-parts.js" || relative === "startup-parts.json" || relative === "manifest.webmanifest" || relative === "offline-assets.json";
   if (!allowed) return;
   const version = url.searchParams.get("v") || RELEASE;
   event.respondWith((async function () {

@@ -6,8 +6,21 @@
   const cachePrefix = "ageward-startup-";
   const request = window.fetch.bind(window);
 
+  async function cacheResult(action, fallback, onTimeout = () => {}) {
+    let timer;
+    try {
+      return await Promise.race([
+        Promise.resolve().then(action),
+        new Promise(resolve => {
+          timer = setTimeout(() => { onTimeout(); resolve(fallback); }, 2000);
+        })
+      ]);
+    } catch (_) { return fallback; }
+    finally { clearTimeout(timer); }
+  }
+
   function openCache(name) {
-    return window.caches ? caches.open(name).catch(() => null) : Promise.resolve(null);
+    return window.caches ? cacheResult(() => caches.open(name), null) : Promise.resolve(null);
   }
 
   async function getRange(url, offset, length, total) {
@@ -61,13 +74,13 @@
     const cacheNames = new Set();
     let totalBytes = 0;
 
-    for (const [url, size] of files) {
+    for (const [url, size, decodedSize] of files) {
       if (!Number.isSafeInteger(size) || size <= 0) continue;
       const path = new URL(url);
       path.search = "";
       const name = ownPrefix + path.pathname.split("/").pop();
       cacheNames.add(name);
-      const file = {size, name, key: path.href, downloaded: new Set(), fallback: false};
+      const file = {size, decodedSize, name, key: path.href, downloaded: new Set()};
       tracked.set(url, file);
       totalBytes += size;
     }
@@ -81,18 +94,18 @@
     }
 
     async function assemble(url, file) {
-      const cache = await openCache(file.name);
-      const full = cache && await cache.match(file.key).catch(() => null);
-      const previous = full || (window.caches && await caches.match(file.key).catch(() => null));
+      let cache = await openCache(file.name);
+      const abandonSlowCache = () => { cache = null; };
+      const full = cache && await cacheResult(() => cache.match(file.key), null, abandonSlowCache);
+      const previous = full || (window.caches && await cacheResult(() => caches.match(file.key), null));
       if (previous && Number(previous.headers.get("Content-Length")) === file.size) {
-        file.fallback = true;
         return previous;
       }
 
       const count = Math.ceil(file.size / partSize);
       const keyFor = index => file.key + "?fragment=" + index;
       if (cache) {
-        const keys = await cache.keys().catch(() => []);
+        const keys = await cacheResult(() => cache.keys(), [], abandonSlowCache);
         for (const key of keys) {
           const index = Number(new URL(key.url).searchParams.get("fragment"));
           if (key.url === keyFor(index) && Number.isInteger(index) && index >= 0 && index < count)
@@ -105,9 +118,9 @@
         const offset = index * partSize;
         const length = Math.min(partSize, file.size - offset);
         if (cache && file.downloaded.has(index)) {
-          const saved = await cache.match(keyFor(index)).catch(() => null);
+          const saved = await cacheResult(() => cache.match(keyFor(index)), null, abandonSlowCache);
           if (saved) {
-            const bytes = await saved.arrayBuffer().then(value => new Uint8Array(value)).catch(() => null);
+            const bytes = await cacheResult(async () => new Uint8Array(await saved.arrayBuffer()), null, abandonSlowCache);
             if (bytes && bytes.length === length) return { bytes };
           }
           file.downloaded.delete(index);
@@ -126,9 +139,9 @@
         if (!result) throw failure;
         if (result.bytes) {
           if (cache) {
-            await cache.put(keyFor(index), new Response(result.bytes, {
+            await cacheResult(() => cache.put(keyFor(index), new Response(result.bytes, {
               headers: {"Content-Length": String(length)}
-            })).catch(() => {});
+            })), null, abandonSlowCache);
           }
           file.downloaded.add(index);
           report();
@@ -138,8 +151,7 @@
 
       const first = await part(0);
       if (first.full) {
-        file.fallback = true;
-        if (cache) pendingWrites.push(cache.put(file.key, first.full.clone()).catch(() => {}));
+        if (cache) pendingWrites.push(cacheResult(() => cache.put(file.key, first.full.clone()), null, abandonSlowCache));
         return first.full;
       }
 
@@ -167,7 +179,16 @@
       const file = tracked.get(url);
       if (!file || (options && options.method && options.method !== "GET")) return request(url, options);
       if (transfers.has(url)) return request(url, options);
-      const transfer = assemble(url, file);
+      const transfer = assemble(url, file).then(response => {
+        if (!file.decodedSize || !response.body || response.headers.has("Content-Encoding") ||
+            typeof DecompressionStream !== "function") return response;
+        let decoder;
+        try { decoder = new DecompressionStream("gzip"); }
+        catch (_) { return response; }
+        return new Response(response.body.pipeThrough(decoder), {
+          headers: {"Content-Length": String(file.decodedSize), "Content-Type": "application/octet-stream"}
+        });
+      });
       transfers.set(url, transfer);
       return transfer;
     };
@@ -179,9 +200,9 @@
       if (!launched || !window.caches) return;
       // Retain the previous data and WebAssembly files for an offline restart during an update.
       try {
-        const old = (await caches.keys()).filter(name => name.startsWith(ownPrefix) && !cacheNames.has(name));
+        const old = (await cacheResult(() => caches.keys(), [])).filter(name => name.startsWith(ownPrefix) && !cacheNames.has(name));
         for (const kind of [".data.", ".wasm."])
-          for (const name of old.filter(name => name.includes(kind)).slice(0, -1)) await caches.delete(name);
+          for (const name of old.filter(name => name.includes(kind)).slice(0, -1)) await cacheResult(() => caches.delete(name), false);
       } catch (_) {}
     };
   };
