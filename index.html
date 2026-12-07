@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl" data-release="9ada995178cbfef42ac7be1f0f726070436a540339028d73bf56982e6fcd7fc2">
+<html lang="pl" data-release="de323a94f6d3f836bac7e2649e3ac36edabfea9f256c27ebc0fcc15e394e9ab9">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-visual">
@@ -7,12 +7,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ageward">
-  <meta name="description" content="Broń zamku przed dinozaurami, rozwijaj wyposażenie i przechodź kolejne etapy.">
+  <meta name="description" content="Broń zamku przed dinozaurami, rozwijaj wyposażenie i pokonuj kolejne fale.">
   <title>Ageward</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=9ada995178cbfef42ac7be1f0f726070436a540339028d73bf56982e6fcd7fc2">
+  <link rel="manifest" href="./manifest.webmanifest?v=de323a94f6d3f836bac7e2649e3ac36edabfea9f256c27ebc0fcc15e394e9ab9">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=9ada995178cbfef42ac7be1f0f726070436a540339028d73bf56982e6fcd7fc2">
+  <link rel="stylesheet" href="./style.css?v=de323a94f6d3f836bac7e2649e3ac36edabfea9f256c27ebc0fcc15e394e9ab9">
 </head>
 <body>
   <main id="game-viewport">
@@ -20,35 +20,48 @@
   </main>
   <div id="safe-area-probe" aria-hidden="true"></div>
   <section id="loading-screen" aria-live="polite">
+    <div class="loading-landscapes" aria-hidden="true"><div class="loading-landscape"></div><div class="loading-landscape"></div><div class="loading-landscape"></div></div>
+    <button id="fullscreen-button" type="button" hidden>Pełny ekran</button>
     <div class="loading-card">
       <img class="game-icon" src="./icons/icon-192.png" alt="" width="80" height="80">
       <h1>Ageward</h1>
-      <p id="loading-status">Przygotowywanie gry…</p>
-      <div id="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="loading-progress-caption">
+        <p id="loading-status">Przygotowywanie gry…</p>
+        <span id="loading-bytes" aria-hidden="true"></span>
+      </div>
+      <div id="progress-track" role="progressbar" aria-labelledby="loading-status" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div id="progress-fill"></div>
       </div>
       <div class="loading-actions">
-        <button id="fullscreen-button" type="button" hidden>Pełny ekran</button>
         <button id="install-button" type="button" hidden>Zainstaluj</button>
         <button id="retry-button" type="button" hidden>Spróbuj ponownie</button>
       </div>
       <details id="error-details" hidden><summary>Szczegóły błędu</summary><pre id="error-text"></pre></details>
     </div>
   </section>
-  <script src="./orientation.js?v=9ada995178cbfef42ac7be1f0f726070436a540339028d73bf56982e6fcd7fc2"></script>
-  <script src="./startup-download.js?v=9ada995178cbfef42ac7be1f0f726070436a540339028d73bf56982e6fcd7fc2"></script>
-  <script src="./startup-lz4.js?v=9ada995178cbfef42ac7be1f0f726070436a540339028d73bf56982e6fcd7fc2"></script>
-  <script src="./startup-parts.js?v=9ada995178cbfef42ac7be1f0f726070436a540339028d73bf56982e6fcd7fc2"></script>
+  <script src="./orientation.js?v=de323a94f6d3f836bac7e2649e3ac36edabfea9f256c27ebc0fcc15e394e9ab9"></script>
+  <script src="./startup-download.js?v=de323a94f6d3f836bac7e2649e3ac36edabfea9f256c27ebc0fcc15e394e9ab9"></script>
+  <script src="./startup-lz4.js?v=de323a94f6d3f836bac7e2649e3ac36edabfea9f256c27ebc0fcc15e394e9ab9"></script>
+  <script src="./startup-parts.js?v=de323a94f6d3f836bac7e2649e3ac36edabfea9f256c27ebc0fcc15e394e9ab9"></script>
 <script>
 (function () {
   "use strict";
-  const RELEASE = "9ada995178cbfef42ac7be1f0f726070436a540339028d73bf56982e6fcd7fc2";
-  const STARTUP_BYTES = {"data":75444113,"dataUnpacked":93493606,"wasm":12758002,"wasmUnpacked":51626552};
-  window.agewardPublicationGeneration = 1796639535768;
+  const RELEASE = "de323a94f6d3f836bac7e2649e3ac36edabfea9f256c27ebc0fcc15e394e9ab9";
+  const STARTUP_BYTES = {"data":77763408,"dataUnpacked":96025154,"wasm":12770628,"wasmUnpacked":51646666};
+  window.agewardPublicationGeneration = 1796648372682;
   const base = new URL("./", window.location.href);
   const canvas = document.getElementById("unity-canvas");
   const loading = document.getElementById("loading-screen");
   const status = document.getElementById("loading-status");
+  const loadingBytes = document.getElementById("loading-bytes");
+  const releaseStorage = "ageward-last-started-release";
+  let priorRelease = null;
+  try {
+    priorRelease = localStorage.getItem(releaseStorage);
+    if (!priorRelease && navigator.serviceWorker && navigator.serviceWorker.controller)
+      priorRelease = new URL(navigator.serviceWorker.controller.scriptURL).searchParams.get("v");
+  } catch (_) { /* Startup also works when storage is unavailable. */ }
+  const downloadLabel = priorRelease && priorRelease !== RELEASE ? "Pobieranie aktualizacji…" : "Pobieranie plików gry…";
   const progress = document.getElementById("progress-fill");
   const progressTrack = document.getElementById("progress-track");
   const fullscreenButton = document.getElementById("fullscreen-button");
@@ -69,6 +82,7 @@
 
   function showFailure(error) {
     failed = true;
+    loadingBytes.textContent = "";
     loading.hidden = false;
     status.textContent = "Nie udało się uruchomić gry. Sprawdź połączenie i spróbuj ponownie.";
     document.getElementById("retry-button").hidden = false;
@@ -135,13 +149,13 @@
 
   const config = {
     arguments: [],
-    dataUrl: buildFile("909c9b096f3236f5f28ce59d0e64ee0f.data.unityweb"),
-    frameworkUrl: buildFile("a1e7fcff423b85f9054c30b34b92d465.framework.js.unityweb"),
-    codeUrl: buildFile("c5e41405274febc9e3ad5c4ec51aaebe.wasm.unityweb"),
+    dataUrl: buildFile("ad56442fb504c24621d38eaf34fa523e.data.unityweb"),
+    frameworkUrl: buildFile("ca530d17d14c93d80a3be8f347202e88.framework.js.unityweb"),
+    codeUrl: buildFile("c54a3394ee155e541f0e28ae4558712a.wasm.unityweb"),
     streamingAssetsUrl: new URL("StreamingAssets", base).href,
     companyName: "Eryk Potocki",
     productName: "Ageward",
-    productVersion: "2026.12.07.0957",
+    productVersion: "2026.12.07.1239",
     autoSyncPersistentDataPath: true,
     devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
     showBanner: function (message, type) {
@@ -155,7 +169,7 @@
     return;
   }
   const script = document.createElement("script");
-  script.src = buildFile("6a4d7f758839e313f712910f3b0cff6a.loader.js");
+  script.src = buildFile("94a21c0637bbdbeceeecc987c894f4a4.loader.js");
   script.onerror = function () { showFailure("Nie można pobrać pliku uruchamiającego Unity. " + script.src); };
   script.onload = function () {
     if (typeof createUnityInstance !== "function") {
@@ -163,7 +177,7 @@
       return;
     }
     let measured = false;
-    const format = bytes => (bytes / (1024 * 1024)).toFixed(1).replace(".", ",") + " MiB";
+    const mb = (bytes, round) => round(bytes / 1000000);
     const finish = window.agewardStartup ? window.agewardStartup(base, [
       [config.dataUrl, STARTUP_BYTES.data, STARTUP_BYTES.dataUnpacked],
       [config.codeUrl, STARTUP_BYTES.wasm, STARTUP_BYTES.wasmUnpacked]
@@ -172,20 +186,24 @@
       const percent = Math.min(99, Math.floor(done / total * 100));
       progress.style.width = percent + "%";
       progressTrack.setAttribute("aria-valuenow", String(percent));
-      status.textContent = done >= total ? "Uruchamianie gry…" :
-        "Pobieranie plików gry… " + percent + "% · " + format(done) + " / " + format(total);
+      status.textContent = done >= total ? "Uruchamianie gry…" : downloadLabel;
+      loadingBytes.textContent = done >= total ? "" : percent + "% · " + mb(done, Math.floor) + " / " + mb(total, Math.ceil) + " MB";
     }, function () {
       status.textContent = "Wznawianie pobierania…";
     }) : function () { return Promise.resolve(); };
     createUnityInstance(canvas, config, function (value) {
       if (measured) {
-        if (value >= .9) status.textContent = "Uruchamianie gry…";
+        if (value >= .9) {
+          status.textContent = "Uruchamianie gry…";
+          loadingBytes.textContent = "";
+        }
         return;
       }
       const percent = Math.min(99, Math.round(Math.max(0, Math.min(1, value)) * 100));
       progress.style.width = percent + "%";
       progressTrack.setAttribute("aria-valuenow", String(percent));
-      status.textContent = percent < 90 ? "Pobieranie plików gry… " + percent + "%" : "Uruchamianie gry… " + percent + "%";
+      status.textContent = percent < 90 ? downloadLabel : "Uruchamianie gry…";
+      loadingBytes.textContent = percent + "%";
     }).then(function (instance) {
       if (failed) return;
       window.towerUnityInstance = instance;
@@ -195,6 +213,7 @@
         instance.Quit().then(function () {
           loading.hidden = false;
           progressTrack.hidden = true;
+          loadingBytes.textContent = "";
           status.textContent = "Gra zakończona";
           const restart = document.getElementById("retry-button");
           restart.textContent = "Uruchom grę";
@@ -205,6 +224,8 @@
       progress.style.width = "100%";
       progressTrack.setAttribute("aria-valuenow", "100");
       status.textContent = "Gotowe";
+      loadingBytes.textContent = "";
+      try { localStorage.setItem(releaseStorage, RELEASE); } catch (_) { /* Optional metadata. */ }
       // The WebGL build opens MainActivity directly. Keep the same loader until its first frame.
       requestAnimationFrame(function () { requestAnimationFrame(function () {
         if (failed) return;
