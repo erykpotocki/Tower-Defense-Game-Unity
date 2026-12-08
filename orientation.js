@@ -10,7 +10,8 @@
   const nativeAdd = window.addEventListener.bind(window);
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const state = { rotated: false, width: 1, height: 1, physicalWidth: 1, physicalHeight: 1 };
+  const state = { rotated: false, width: 1, height: 1, physicalWidth: 1, physicalHeight: 1,
+    left: 0, right: 0, top: 0, bottom: 0 };
   let inputLayout = null;
   let lastLockAttempt = -Infinity;
   let lockPending = false;
@@ -39,21 +40,24 @@
       top:parseFloat(css.paddingTop)||0,bottom:parseFloat(css.paddingBottom)||0};
   }
   function safeArea() {
-    const p = physicalInsets();
-    const result = state.rotated ? {left:p.top,right:p.bottom,top:p.right,bottom:p.left} : p;
-    result.left = Math.min(state.width/2,result.left);
-    result.right = Math.min(state.width/2,result.right);
-    result.top = Math.min(state.height/2,result.top);
-    result.bottom = Math.min(state.height/2,result.bottom);
-    result.width = state.width; result.height = state.height;
-    return result;
+    // The canvas already excludes the side cutouts. The HUD still avoids top and bottom gestures.
+    return {left:0,right:0,top:state.top,bottom:state.bottom,width:state.width,height:state.height};
   }
   function refresh() {
     const size = stableLayout();
     state.physicalWidth = size.width; state.physicalHeight = size.height;
     state.rotated = size.width < size.height;
-    state.width = state.rotated ? size.height : size.width;
+    const p = physicalInsets();
+    const fullWidth = state.rotated ? size.height : size.width;
+    const maxSide = Math.floor((fullWidth - 1) / 2);
+    state.left = Math.min(maxSide, Math.ceil(state.rotated ? p.top : p.left));
+    state.right = Math.min(maxSide, Math.ceil(state.rotated ? p.bottom : p.right));
+    state.width = fullWidth - state.left - state.right;
     state.height = state.rotated ? size.width : size.height;
+    state.top = Math.min(state.height / 2, state.rotated ? p.right : p.top);
+    state.bottom = Math.min(state.height / 2, state.rotated ? p.left : p.bottom);
+    viewport.style.left = (state.rotated ? 0 : state.left)+"px";
+    viewport.style.top = (state.rotated ? state.left : 0)+"px";
     viewport.style.width = state.width+"px";
     viewport.style.height = state.height+"px";
     viewport.style.transform = state.rotated ? "translateX("+size.width+"px) rotate(90deg)" : "none";
@@ -67,7 +71,7 @@
     return true;
   }
   function logicalPoint(x,y) {
-    return state.rotated ? {x:y,y:state.physicalWidth-x} : {x:x,y:y};
+    return state.rotated ? {x:y-state.left,y:state.physicalWidth-x} : {x:x-state.left,y:y};
   }
   // Unity's Emscripten input uses client coordinates minus this rect, while its
   // render sizing uses the same width/height. Both must be in logical space.
@@ -201,15 +205,29 @@
     }
     return pending.catch(function(){}).then(function(){return requestLock(true);}).then(refresh);
   };
+  function refreshDisplay(forceLock) {
+    refresh();
+    // Display insets can update a frame after rotation, including a flip with the same dimensions.
+    window.requestAnimationFrame?.(refresh);
+    requestLock(forceLock);
+  }
+  function changeOrientation() {
+    inputLayout = null;
+    refreshDisplay(false);
+  }
+  function changeFullscreen() {
+    inputLayout = null;
+    refreshDisplay(true);
+  }
   nativeAdd("resize",refresh);
-  nativeAdd("orientationchange",function(){inputLayout=null;refresh();requestLock(false);});
-  nativeAdd("pageshow",function(){refresh();requestLock(false);});
-  nativeAdd("focus",function(){refresh();requestLock(false);});
-  document.addEventListener("visibilitychange",function(){if(!document.hidden){refresh();requestLock(false);}});
-  document.addEventListener("fullscreenchange",function(){inputLayout=null;refresh();requestLock(true);});
-  document.addEventListener("webkitfullscreenchange",function(){inputLayout=null;refresh();requestLock(true);});
+  nativeAdd("orientationchange",changeOrientation);
+  nativeAdd("pageshow",function(){refreshDisplay(false);});
+  nativeAdd("focus",function(){refreshDisplay(false);});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden) refreshDisplay(false);});
+  document.addEventListener("fullscreenchange",changeFullscreen);
+  document.addEventListener("webkitfullscreenchange",changeFullscreen);
   if (screenInfo.orientation && typeof screenInfo.orientation.addEventListener === "function")
-    screenInfo.orientation.addEventListener("change",function(){inputLayout=null;refresh();requestLock(false);});
+    screenInfo.orientation.addEventListener("change",changeOrientation);
   if (window.visualViewport) window.visualViewport.addEventListener("resize",refresh);
   document.addEventListener("focusin",function(event){
     if (editable(event.target)) {if(!inputLayout) inputLayout=physicalLayout();refresh();}

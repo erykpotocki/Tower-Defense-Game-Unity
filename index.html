@@ -1,26 +1,24 @@
 <!doctype html>
-<html lang="pl" data-release="de323a94f6d3f836bac7e2649e3ac36edabfea9f256c27ebc0fcc15e394e9ab9">
+<html lang="pl" class="game-loading" data-release="af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-visual">
-  <meta name="theme-color" content="#101820">
+  <meta name="theme-color" content="#181411">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ageward">
   <meta name="description" content="Broń zamku przed dinozaurami, rozwijaj wyposażenie i pokonuj kolejne fale.">
   <title>Ageward</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=de323a94f6d3f836bac7e2649e3ac36edabfea9f256c27ebc0fcc15e394e9ab9">
+  <link rel="manifest" href="./manifest.webmanifest?v=af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=de323a94f6d3f836bac7e2649e3ac36edabfea9f256c27ebc0fcc15e394e9ab9">
+  <link rel="stylesheet" href="./style.css?v=af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c">
 </head>
 <body>
+  <div id="loading-backdrop" class="loading-landscapes" aria-hidden="true"><div class="loading-landscape"></div><div class="loading-landscape"></div><div class="loading-landscape"></div></div>
   <main id="game-viewport">
   <canvas id="unity-canvas" width="960" height="600" tabindex="-1" aria-label="Ageward"></canvas>
-  </main>
-  <div id="safe-area-probe" aria-hidden="true"></div>
   <section id="loading-screen" aria-live="polite">
-    <div class="loading-landscapes" aria-hidden="true"><div class="loading-landscape"></div><div class="loading-landscape"></div><div class="loading-landscape"></div></div>
     <button id="fullscreen-button" type="button" hidden>Pełny ekran</button>
     <div class="loading-card">
       <img class="game-icon" src="./icons/icon-192.png" alt="" width="80" height="80">
@@ -39,16 +37,18 @@
       <details id="error-details" hidden><summary>Szczegóły błędu</summary><pre id="error-text"></pre></details>
     </div>
   </section>
-  <script src="./orientation.js?v=de323a94f6d3f836bac7e2649e3ac36edabfea9f256c27ebc0fcc15e394e9ab9"></script>
-  <script src="./startup-download.js?v=de323a94f6d3f836bac7e2649e3ac36edabfea9f256c27ebc0fcc15e394e9ab9"></script>
-  <script src="./startup-lz4.js?v=de323a94f6d3f836bac7e2649e3ac36edabfea9f256c27ebc0fcc15e394e9ab9"></script>
-  <script src="./startup-parts.js?v=de323a94f6d3f836bac7e2649e3ac36edabfea9f256c27ebc0fcc15e394e9ab9"></script>
+  </main>
+  <div id="safe-area-probe" aria-hidden="true"></div>
+  <script src="./orientation.js?v=af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c"></script>
+  <script src="./startup-download.js?v=af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c"></script>
+  <script src="./startup-lz4.js?v=af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c"></script>
+  <script src="./startup-parts.js?v=af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c"></script>
 <script>
 (function () {
   "use strict";
-  const RELEASE = "de323a94f6d3f836bac7e2649e3ac36edabfea9f256c27ebc0fcc15e394e9ab9";
-  const STARTUP_BYTES = {"data":77763408,"dataUnpacked":96025154,"wasm":12770628,"wasmUnpacked":51646666};
-  window.agewardPublicationGeneration = 1796648372682;
+  const RELEASE = "af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c";
+  const STARTUP_BYTES = {"data":77764637,"dataUnpacked":96026570,"wasm":12770998,"wasmUnpacked":51655665};
+  window.agewardPublicationGeneration = 1796718904041;
   const base = new URL("./", window.location.href);
   const canvas = document.getElementById("unity-canvas");
   const loading = document.getElementById("loading-screen");
@@ -80,10 +80,16 @@
     return window.towerViewport.safeArea();
   };
 
+  function showLoader(visible) {
+    loading.hidden = !visible;
+    document.documentElement.classList.toggle("game-loading", visible);
+    document.querySelector('meta[name="theme-color"]').content = visible ? "#181411" : "#101820";
+  }
+
   function showFailure(error) {
     failed = true;
     loadingBytes.textContent = "";
-    loading.hidden = false;
+    showLoader(true);
     status.textContent = "Nie udało się uruchomić gry. Sprawdź połączenie i spróbuj ponownie.";
     document.getElementById("retry-button").hidden = false;
     document.getElementById("error-details").hidden = false;
@@ -149,13 +155,13 @@
 
   const config = {
     arguments: [],
-    dataUrl: buildFile("ad56442fb504c24621d38eaf34fa523e.data.unityweb"),
-    frameworkUrl: buildFile("ca530d17d14c93d80a3be8f347202e88.framework.js.unityweb"),
-    codeUrl: buildFile("c54a3394ee155e541f0e28ae4558712a.wasm.unityweb"),
+    dataUrl: buildFile("ffa52d7c79d9644d148ad10cb07e7c13.data.unityweb"),
+    frameworkUrl: buildFile("6ebb92a3b836056acfc204dc540c3ccc.framework.js.unityweb"),
+    codeUrl: buildFile("ba7d7233cd509bf62103d5064a010e00.wasm.unityweb"),
     streamingAssetsUrl: new URL("StreamingAssets", base).href,
     companyName: "Eryk Potocki",
     productName: "Ageward",
-    productVersion: "2026.12.07.1239",
+    productVersion: "2026.12.07.1616",
     autoSyncPersistentDataPath: true,
     devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
     showBanner: function (message, type) {
@@ -169,7 +175,7 @@
     return;
   }
   const script = document.createElement("script");
-  script.src = buildFile("94a21c0637bbdbeceeecc987c894f4a4.loader.js");
+  script.src = buildFile("f5f68d846b814f5c235744885cccbd8d.loader.js");
   script.onerror = function () { showFailure("Nie można pobrać pliku uruchamiającego Unity. " + script.src); };
   script.onload = function () {
     if (typeof createUnityInstance !== "function") {
@@ -211,7 +217,7 @@
         if (!window.towerUnityInstance) return;
         window.towerUnityInstance = null;
         instance.Quit().then(function () {
-          loading.hidden = false;
+          showLoader(true);
           progressTrack.hidden = true;
           loadingBytes.textContent = "";
           status.textContent = "Gra zakończona";
@@ -229,7 +235,7 @@
       // The WebGL build opens MainActivity directly. Keep the same loader until its first frame.
       requestAnimationFrame(function () { requestAnimationFrame(function () {
         if (failed) return;
-        loading.hidden = true;
+        showLoader(false);
         canvas.focus();
         finish(true).then(prepareOffline);
       }); });
