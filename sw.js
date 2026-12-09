@@ -1,5 +1,5 @@
 "use strict";
-const RELEASE = "af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c";
+const RELEASE = "1a8c29ab3d5df991455c8213cd918fcc6db2ef6deab7aa26c8668875e570d4f0";
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = "tower-pwa-" + encodeURIComponent(SCOPE.pathname) + "-";
 const CACHE_NAME = PREFIX + RELEASE;

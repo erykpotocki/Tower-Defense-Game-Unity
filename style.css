@@ -37,7 +37,10 @@ p { margin: 12px 0; line-height: 1.4; }
 #loading-status { margin: 0; color: #f3ead9; }
 #loading-bytes { color: #f3cf86; font-size: .88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #loading-bytes:empty { display: none; }
-#fullscreen-button { position: absolute; z-index: 2; top: max(10px, var(--game-safe-top, env(safe-area-inset-top, 0px))); right: max(12px, var(--game-safe-right, env(safe-area-inset-right, 0px))); }
+#fullscreen-button { position: absolute; z-index: 2; display: grid; place-items: center; top: max(10px, var(--game-safe-top, env(safe-area-inset-top, 0px))); right: max(12px, var(--game-safe-right, env(safe-area-inset-right, 0px))); width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: #10182043; color: #fff3d4; }
+#fullscreen-button svg { width: 23px; height: 23px; filter: drop-shadow(0 1px 2px #000b); }
+#fullscreen-button:hover, #fullscreen-button:focus-visible { background: #10182082; }
+#download-note { margin: 11px 0 0; color: #e2d9cb; font-size: .85rem; }
 #progress-track { height: 17px; overflow: hidden; border: 1px solid #967144; border-radius: 6px; background: #080e13; box-shadow: 0 4px 12px #0007; padding: 2px; }
 #progress-fill { width: 0; height: 100%; border-radius: 3px; background: linear-gradient(180deg, #ffe2a2, #b78538); transition: width .12s linear; }
 .loading-actions:not(:has(button:not([hidden]))) { display: none; }
@@ -55,7 +58,7 @@ button:hover, button:focus-visible { background: #294650; outline: 2px solid #f4
 }
 
 /* The first paint is already landscape; JS then sets exact logical dimensions.
-   After initialization keyboard-height changes do not flip this media query. */
+   After initialization the viewport follows the orientation adapter. */
 @media (orientation: portrait) {
   :root:not(.orientation-checked) #loading-backdrop {
     width: 100vh; width: 100lvh; height: 100vw;

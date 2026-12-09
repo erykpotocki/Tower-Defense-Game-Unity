@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl" class="game-loading" data-release="af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c">
+<html lang="pl" class="game-loading" data-release="1a8c29ab3d5df991455c8213cd918fcc6db2ef6deab7aa26c8668875e570d4f0">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-visual">
@@ -9,29 +9,36 @@
   <meta name="apple-mobile-web-app-title" content="Ageward">
   <meta name="description" content="Broń zamku przed dinozaurami, rozwijaj wyposażenie i pokonuj kolejne fale.">
   <title>Ageward</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c">
+  <link rel="manifest" href="./manifest.webmanifest?v=1a8c29ab3d5df991455c8213cd918fcc6db2ef6deab7aa26c8668875e570d4f0">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c">
+  <link rel="stylesheet" href="./style.css?v=1a8c29ab3d5df991455c8213cd918fcc6db2ef6deab7aa26c8668875e570d4f0">
 </head>
 <body>
   <div id="loading-backdrop" class="loading-landscapes" aria-hidden="true"><div class="loading-landscape"></div><div class="loading-landscape"></div><div class="loading-landscape"></div></div>
   <main id="game-viewport">
   <canvas id="unity-canvas" width="960" height="600" tabindex="-1" aria-label="Ageward"></canvas>
   <section id="loading-screen" aria-live="polite">
-    <button id="fullscreen-button" type="button" hidden>Pełny ekran</button>
+    <button id="fullscreen-button" type="button" aria-label="Pełny ekran" title="Pełny ekran" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 9V3h6M3 3l6 6m6-6h6v6m0-6-6 6M3 15v6h6m-6 0 6-6m6 6h6v-6m0 6-6-6"/>
+      </svg>
+    </button>
     <div class="loading-card">
       <img class="game-icon" src="./icons/icon-192.png" alt="" width="80" height="80">
       <h1>Ageward</h1>
-      <div class="loading-progress-caption">
-        <p id="loading-status">Przygotowywanie gry…</p>
-        <span id="loading-bytes" aria-hidden="true"></span>
-      </div>
-      <div id="progress-track" role="progressbar" aria-labelledby="loading-status" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <div id="progress-fill"></div>
+      <div id="loading-progress" hidden>
+        <div class="loading-progress-caption">
+          <p id="loading-status"></p>
+          <span id="loading-bytes" aria-hidden="true"></span>
+        </div>
+        <div id="progress-track" role="progressbar" aria-labelledby="loading-status" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progress-fill"></div>
+        </div>
+        <p id="download-note" hidden>Możesz zminimalizować okno. Jeśli pobieranie się wstrzyma, wznowimy je po powrocie.</p>
       </div>
       <div class="loading-actions">
-        <button id="install-button" type="button" hidden>Zainstaluj</button>
+        <button id="install-button" type="button" hidden>Pobierz grę</button>
         <button id="retry-button" type="button" hidden>Spróbuj ponownie</button>
       </div>
       <details id="error-details" hidden><summary>Szczegóły błędu</summary><pre id="error-text"></pre></details>
@@ -39,34 +46,41 @@
   </section>
   </main>
   <div id="safe-area-probe" aria-hidden="true"></div>
-  <script src="./orientation.js?v=af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c"></script>
-  <script src="./startup-download.js?v=af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c"></script>
-  <script src="./startup-lz4.js?v=af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c"></script>
-  <script src="./startup-parts.js?v=af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c"></script>
+  <script src="./orientation.js?v=1a8c29ab3d5df991455c8213cd918fcc6db2ef6deab7aa26c8668875e570d4f0"></script>
+  <script src="./startup-download.js?v=1a8c29ab3d5df991455c8213cd918fcc6db2ef6deab7aa26c8668875e570d4f0"></script>
+  <script src="./startup-lz4.js?v=1a8c29ab3d5df991455c8213cd918fcc6db2ef6deab7aa26c8668875e570d4f0"></script>
+  <script src="./startup-parts.js?v=1a8c29ab3d5df991455c8213cd918fcc6db2ef6deab7aa26c8668875e570d4f0"></script>
 <script>
 (function () {
   "use strict";
-  const RELEASE = "af154a441c5ebe7a07a0ef6408d2bcce852206f4bc29c69476e6e06737ce007c";
-  const STARTUP_BYTES = {"data":77764637,"dataUnpacked":96026570,"wasm":12770998,"wasmUnpacked":51655665};
-  window.agewardPublicationGeneration = 1796718904041;
+  const RELEASE = "1a8c29ab3d5df991455c8213cd918fcc6db2ef6deab7aa26c8668875e570d4f0";
+  const STARTUP_BYTES = {"data":79004976,"dataUnpacked":97464911,"wasm":12803824,"wasmUnpacked":51729439};
+  window.agewardPublicationGeneration = 0;
   const base = new URL("./", window.location.href);
   const canvas = document.getElementById("unity-canvas");
   const loading = document.getElementById("loading-screen");
   const status = document.getElementById("loading-status");
   const loadingBytes = document.getElementById("loading-bytes");
   const releaseStorage = "ageward-last-started-release";
+  const downloadConsentStorage = "ageward-download-confirmed";
   let priorRelease = null;
+  let downloadAccepted = false;
   try {
     priorRelease = localStorage.getItem(releaseStorage);
-    if (!priorRelease && navigator.serviceWorker && navigator.serviceWorker.controller)
-      priorRelease = new URL(navigator.serviceWorker.controller.scriptURL).searchParams.get("v");
+    downloadAccepted = localStorage.getItem(downloadConsentStorage) === "1";
   } catch (_) { /* Startup also works when storage is unavailable. */ }
+  if (!priorRelease && navigator.serviceWorker?.controller)
+    priorRelease = new URL(navigator.serviceWorker.controller.scriptURL).searchParams.get("v");
+  downloadAccepted = downloadAccepted || !!priorRelease;
   const downloadLabel = priorRelease && priorRelease !== RELEASE ? "Pobieranie aktualizacji…" : "Pobieranie plików gry…";
   const progress = document.getElementById("progress-fill");
   const progressTrack = document.getElementById("progress-track");
+  const loadingProgress = document.getElementById("loading-progress");
+  const downloadNote = document.getElementById("download-note");
   const fullscreenButton = document.getElementById("fullscreen-button");
   const installButton = document.getElementById("install-button");
   let installPrompt = null;
+  let started = false;
   let failed = false;
 
   function buildFile(filename) {
@@ -86,11 +100,19 @@
     document.querySelector('meta[name="theme-color"]').content = visible ? "#181411" : "#101820";
   }
 
+  function showLoadingStatus(text, downloading = false) {
+    loadingProgress.hidden = false;
+    status.textContent = text;
+    downloadNote.hidden = !downloading;
+  }
+
   function showFailure(error) {
     failed = true;
+    installButton.hidden = true;
+    progressTrack.hidden = !started;
     loadingBytes.textContent = "";
     showLoader(true);
-    status.textContent = "Nie udało się uruchomić gry. Sprawdź połączenie i spróbuj ponownie.";
+    showLoadingStatus("Nie udało się uruchomić gry. Sprawdź połączenie i spróbuj ponownie.");
     document.getElementById("retry-button").hidden = false;
     document.getElementById("error-details").hidden = false;
     document.getElementById("error-text").textContent = String(error || "Nieznany błąd ładowania.").slice(0, 2000);
@@ -100,8 +122,9 @@
   // Embedded app browsers own their outer chrome. Offer this only when a real
   // document fullscreen request is available, never as a cosmetic canvas resize.
   let fullscreenFailed = false;
+  const fullscreenMode = window.matchMedia?.("(display-mode: fullscreen)");
   function isFullscreen() {
-    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || fullscreenMode?.matches);
   }
   function canFullscreen() {
     const embedded = /FBAN|FBAV|FB_IAB|Messenger|Instagram/i.test(navigator.userAgent || "");
@@ -126,24 +149,45 @@
   document.addEventListener("fullscreenchange", refreshFullscreenButton);
   document.addEventListener("webkitfullscreenchange", refreshFullscreenButton);
   window.addEventListener("pageshow", refreshFullscreenButton);
+  fullscreenMode?.addEventListener?.("change", refreshFullscreenButton);
   refreshFullscreenButton();
   document.getElementById("retry-button").addEventListener("click", function () { window.location.reload(); });
 
+  function refreshInstallButton() {
+    installButton.textContent = installPrompt ? "Zainstaluj" : "Pobierz grę";
+    installButton.hidden = started || failed;
+  }
+
   window.addEventListener("beforeinstallprompt", function (event) {
-    // Keep the browser install affordance available after the loader is hidden.
+    event.preventDefault();
+    if (started || failed) return;
     installPrompt = event;
-    installButton.hidden = false;
+    refreshInstallButton();
   });
   installButton.addEventListener("click", async function () {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    await installPrompt.userChoice;
+    if (started || failed || installButton.disabled) return;
+    const prompt = installPrompt;
     installPrompt = null;
-    installButton.hidden = true;
+    if (prompt) {
+      installButton.disabled = true;
+      try {
+        await prompt.prompt();
+        const choice = await prompt.userChoice;
+        if (choice.outcome === "dismissed") {
+          refreshInstallButton();
+          return;
+        }
+      } catch (_) {
+        // If a native install is unavailable, the user's click still authorizes a browser download.
+      } finally {
+        installButton.disabled = false;
+      }
+    }
+    startGame();
   });
   window.addEventListener("appinstalled", function () {
     installPrompt = null;
-    installButton.hidden = true;
+    refreshInstallButton();
   });
 
   // Registration starts after Unity boot succeeds, so offline preparation never blocks the game loader.
@@ -155,13 +199,13 @@
 
   const config = {
     arguments: [],
-    dataUrl: buildFile("ffa52d7c79d9644d148ad10cb07e7c13.data.unityweb"),
-    frameworkUrl: buildFile("6ebb92a3b836056acfc204dc540c3ccc.framework.js.unityweb"),
-    codeUrl: buildFile("ba7d7233cd509bf62103d5064a010e00.wasm.unityweb"),
+    dataUrl: buildFile("7a73f4cbdf6ff29f9bab075bbe9cf7c2.data.unityweb"),
+    frameworkUrl: buildFile("208df3325495356089d033e8760be8d6.framework.js.unityweb"),
+    codeUrl: buildFile("32245c8f2a66d24152840c4f746c3e72.wasm.unityweb"),
     streamingAssetsUrl: new URL("StreamingAssets", base).href,
     companyName: "Eryk Potocki",
     productName: "Ageward",
-    productVersion: "2026.12.07.1616",
+    productVersion: "2026.12.08.1600",
     autoSyncPersistentDataPath: true,
     devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
     showBanner: function (message, type) {
@@ -174,10 +218,21 @@
     showFailure("Ta przeglądarka nie obsługuje WebAssembly.");
     return;
   }
-  const script = document.createElement("script");
-  script.src = buildFile("f5f68d846b814f5c235744885cccbd8d.loader.js");
-  script.onerror = function () { showFailure("Nie można pobrać pliku uruchamiającego Unity. " + script.src); };
-  script.onload = function () {
+  function startGame() {
+    if (started || failed) return;
+    started = true;
+    installButton.hidden = true;
+    try { localStorage.setItem(downloadConsentStorage, "1"); } catch (_) { /* Storage is optional. */ }
+    showLoadingStatus(downloadLabel, true);
+
+    const script = document.createElement("script");
+    script.src = buildFile("562339f1a75a06780f27c841eb8f2b95.loader.js");
+    script.onerror = function () { showFailure("Nie można pobrać pliku uruchamiającego Unity. " + script.src); };
+    script.onload = bootUnity;
+    document.body.appendChild(script);
+  }
+
+  function bootUnity() {
     if (typeof createUnityInstance !== "function") {
       showFailure("Plik uruchamiający Unity nie został poprawnie załadowany.");
       return;
@@ -192,15 +247,15 @@
       const percent = Math.min(99, Math.floor(done / total * 100));
       progress.style.width = percent + "%";
       progressTrack.setAttribute("aria-valuenow", String(percent));
-      status.textContent = done >= total ? "Uruchamianie gry…" : downloadLabel;
+      showLoadingStatus(done >= total ? "Uruchamianie gry…" : downloadLabel, done < total);
       loadingBytes.textContent = done >= total ? "" : percent + "% · " + mb(done, Math.floor) + " / " + mb(total, Math.ceil) + " MB";
     }, function () {
-      status.textContent = "Wznawianie pobierania…";
+      showLoadingStatus("Wznawianie pobierania…", true);
     }) : function () { return Promise.resolve(); };
     createUnityInstance(canvas, config, function (value) {
       if (measured) {
         if (value >= .9) {
-          status.textContent = "Uruchamianie gry…";
+          showLoadingStatus("Uruchamianie gry…");
           loadingBytes.textContent = "";
         }
         return;
@@ -208,7 +263,7 @@
       const percent = Math.min(99, Math.round(Math.max(0, Math.min(1, value)) * 100));
       progress.style.width = percent + "%";
       progressTrack.setAttribute("aria-valuenow", String(percent));
-      status.textContent = percent < 90 ? downloadLabel : "Uruchamianie gry…";
+      showLoadingStatus(percent < 90 ? downloadLabel : "Uruchamianie gry…", percent < 90);
       loadingBytes.textContent = percent + "%";
     }).then(function (instance) {
       if (failed) return;
@@ -220,7 +275,7 @@
           showLoader(true);
           progressTrack.hidden = true;
           loadingBytes.textContent = "";
-          status.textContent = "Gra zakończona";
+          showLoadingStatus("Gra zakończona");
           const restart = document.getElementById("retry-button");
           restart.textContent = "Uruchom grę";
           restart.hidden = false;
@@ -229,19 +284,21 @@
       };
       progress.style.width = "100%";
       progressTrack.setAttribute("aria-valuenow", "100");
-      status.textContent = "Gotowe";
+      showLoadingStatus("Gotowe");
       loadingBytes.textContent = "";
       try { localStorage.setItem(releaseStorage, RELEASE); } catch (_) { /* Optional metadata. */ }
+      finish(true).then(prepareOffline);
       // The WebGL build opens MainActivity directly. Keep the same loader until its first frame.
       requestAnimationFrame(function () { requestAnimationFrame(function () {
         if (failed) return;
         showLoader(false);
         canvas.focus();
-        finish(true).then(prepareOffline);
       }); });
     }).catch(function (error) { finish(false); showFailure(error); });
-  };
-  document.body.appendChild(script);
+  }
+
+  if (downloadAccepted) startGame();
+  else refreshInstallButton();
 })();
 </script>
 </body>

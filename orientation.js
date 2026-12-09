@@ -53,7 +53,7 @@
     state.left = Math.min(maxSide, Math.ceil(state.rotated ? p.top : p.left));
     state.right = Math.min(maxSide, Math.ceil(state.rotated ? p.bottom : p.right));
     state.width = fullWidth - state.left - state.right;
-    state.height = state.rotated ? size.width : size.height;
+    state.height = Math.min(state.width, state.rotated ? size.width : size.height);
     state.top = Math.min(state.height / 2, state.rotated ? p.right : p.top);
     state.bottom = Math.min(state.height / 2, state.rotated ? p.left : p.bottom);
     viewport.style.left = (state.rotated ? 0 : state.left)+"px";
@@ -63,7 +63,6 @@
     viewport.style.transform = state.rotated ? "translateX("+size.width+"px) rotate(90deg)" : "none";
     root.classList.add("orientation-checked","landscape-ready");
     root.classList.toggle("forced-landscape",state.rotated);
-    canvas.inert = false; canvas.setAttribute("aria-hidden","false");
     const area = safeArea();
     ["left","right","top","bottom"].forEach(function (edge) {
       viewport.style.setProperty("--game-safe-"+edge,area[edge]+"px");
@@ -194,7 +193,8 @@
   }
   window.towerViewport = {safeArea:safeArea,refresh:refresh,logicalPoint:logicalPoint,
     snapshot:function(){return Object.assign({},state);}};
-  window.towerIsPortrait = function(){return false;};
+  // Unity reads the logical canvas, even when the device is held vertically.
+  window.towerIsPortrait = function () { return state.height > state.width; };
   window.towerRefreshOrientation = refresh;
   window.towerEnterLandscape = function(){
     const target = document.documentElement;
