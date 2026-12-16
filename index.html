@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl" class="game-loading" data-release="d70102ef27c2b330fa844231a66254562bad3548821489c7f46c28c63f5db2b0">
+<html lang="pl" class="game-loading" data-release="41c20ce94df0c94ae08bef2b2432dff080d27c95693f3bfcad5af94285fa3a29">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-visual">
@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-title" content="Ageward">
   <meta name="description" content="Broń zamku przed dinozaurami, rozwijaj wyposażenie i pokonuj kolejne fale.">
   <title>Ageward</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=d70102ef27c2b330fa844231a66254562bad3548821489c7f46c28c63f5db2b0">
+  <link rel="manifest" href="./manifest.webmanifest?v=41c20ce94df0c94ae08bef2b2432dff080d27c95693f3bfcad5af94285fa3a29">
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=d70102ef27c2b330fa844231a66254562bad3548821489c7f46c28c63f5db2b0">
+  <link rel="stylesheet" href="./style.css?v=41c20ce94df0c94ae08bef2b2432dff080d27c95693f3bfcad5af94285fa3a29">
 </head>
 <body>
   <div id="loading-backdrop" class="loading-landscapes" aria-hidden="true"><div class="loading-landscape"></div><div class="loading-landscape"></div><div class="loading-landscape"></div></div>
@@ -46,16 +46,16 @@
   </section>
   </main>
   <div id="safe-area-probe" aria-hidden="true"></div>
-  <script src="./orientation.js?v=d70102ef27c2b330fa844231a66254562bad3548821489c7f46c28c63f5db2b0"></script>
-  <script src="./startup-download.js?v=d70102ef27c2b330fa844231a66254562bad3548821489c7f46c28c63f5db2b0"></script>
-  <script src="./startup-lz4.js?v=d70102ef27c2b330fa844231a66254562bad3548821489c7f46c28c63f5db2b0"></script>
-  <script src="./startup-parts.js?v=d70102ef27c2b330fa844231a66254562bad3548821489c7f46c28c63f5db2b0"></script>
+  <script src="./orientation.js?v=41c20ce94df0c94ae08bef2b2432dff080d27c95693f3bfcad5af94285fa3a29"></script>
+  <script src="./startup-download.js?v=41c20ce94df0c94ae08bef2b2432dff080d27c95693f3bfcad5af94285fa3a29"></script>
+  <script src="./startup-lz4.js?v=41c20ce94df0c94ae08bef2b2432dff080d27c95693f3bfcad5af94285fa3a29"></script>
+  <script src="./startup-parts.js?v=41c20ce94df0c94ae08bef2b2432dff080d27c95693f3bfcad5af94285fa3a29"></script>
 <script>
 (function () {
   "use strict";
-  const RELEASE = "d70102ef27c2b330fa844231a66254562bad3548821489c7f46c28c63f5db2b0";
-  const STARTUP_BYTES = {"data":59804324,"dataUnpacked":75392592,"wasm":12837298,"wasmUnpacked":51809269};
-  window.agewardPublicationGeneration = 1797348361849;
+  const RELEASE = "41c20ce94df0c94ae08bef2b2432dff080d27c95693f3bfcad5af94285fa3a29";
+  const STARTUP_BYTES = {"data":59806180,"dataUnpacked":75402602,"wasm":12854007,"wasmUnpacked":51855305};
+  window.agewardPublicationGeneration = 0;
   const base = new URL("./", window.location.href);
   const canvas = document.getElementById("unity-canvas");
   const loading = document.getElementById("loading-screen");
@@ -199,13 +199,13 @@
 
   const config = {
     arguments: [],
-    dataUrl: buildFile("0060238661df90c086ef100b665301a4.data.unityweb"),
-    frameworkUrl: buildFile("67ee69b3990d230ac3c4d0a9ddd19277.framework.js.unityweb"),
-    codeUrl: buildFile("c2b178dec82773f44842c7b00f89263f.wasm.unityweb"),
+    dataUrl: buildFile("5039bc35dd9122cfaebdd41ef5ae6f1b.data.unityweb"),
+    frameworkUrl: buildFile("674ad29c1aa6c200eff40c169d193ec4.framework.js.unityweb"),
+    codeUrl: buildFile("06fc654ac51dad93845000ddc4f92404.wasm.unityweb"),
     streamingAssetsUrl: new URL("StreamingAssets", base).href,
     companyName: "Eryk Potocki",
     productName: "Ageward",
-    productVersion: "2026.12.15.1510",
+    productVersion: "2026.12.16.0854",
     autoSyncPersistentDataPath: true,
     devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
     showBanner: function (message, type) {
@@ -226,7 +226,7 @@
     showLoadingStatus(downloadLabel, true);
 
     const script = document.createElement("script");
-    script.src = buildFile("200d9cab231f9faa7c327b3acea51c1a.loader.js");
+    script.src = buildFile("b961f99a6907c5fd6848fea294c33175.loader.js");
     script.onerror = function () { showFailure("Nie można pobrać pliku uruchamiającego Unity. " + script.src); };
     script.onload = bootUnity;
     document.body.appendChild(script);
