@@ -20,11 +20,9 @@
     const scope = encodeURIComponent(base.pathname);
     const sharedName = "ageward-parts-" + scope;
     const legacyPrefix = "ageward-startup-" + scope + "-";
-    const pwaPrefix = "tower-pwa-" + scope + "-";
     const cachePromise = window.caches ? storage(() => caches.open(sharedName), null) : Promise.resolve(null);
     const partsUrl = id => new URL("Startup/" + id + ".bin", base).href;
     const ready = new Set(), pending = new Map(), expected = new Map();
-    const marker = new URL("__ageward_parts_ready__", base).href;
     const tracked = new Map([[files[0][0], "data"], [files[1][0], "wasm"]]);
     let cacheUsable = true;
     let transferCatalog;
@@ -184,7 +182,7 @@
       return Array.from(hash, byte=>byte.toString(16).padStart(2,"0")).join("") === id;
     }
 
-    async function attemptPart(part) {
+    async function attemptPart(part, useStorage) {
       const url = partsUrl(part.id);
       const abort = new AbortController();
       let alarm;
@@ -194,7 +192,8 @@
       };
       refreshDeadline();
       try {
-        const response = await fetchResource(url, {signal:abort.signal});
+        // Cache Storage already keeps the compressed bytes for offline use.
+        const response = await fetchResource(url, {signal:abort.signal, cache:useStorage ? "no-store" : "default"});
         if (!response.ok || !response.body) throw new Error("Nie można pobrać fragmentu gry.");
         const reader = response.body.getReader();
         const bytes = new Uint8Array(part.packed);
@@ -234,7 +233,7 @@
       }
       for (let attempt = 0; ; attempt++) {
         try {
-          const bytes = await attemptPart(part);
+          const bytes = await attemptPart(part, cache && cacheUsable);
           const decoded = await unpack(bytes,part);
           if (cache && cacheUsable && !await storage(async () => {
             await cache.put(partsUrl(part.id),new Response(bytes));
@@ -296,26 +295,10 @@
     return async function finish(launched) {
       if (window.fetch === intercept) window.fetch = fetchResource;
       const cache = await cachePromise;
-      if (!launched || !cache || !cacheUsable || ready.size !== expected.size) return;
-      await storage(async () => {
-        const generation = Number(window.agewardPublicationGeneration) || 0;
-        const previous = await cache.match(marker);
-        if (!generation || previous && Number(await previous.text()) > generation) return;
-        const keys = await cache.keys();
-        if (keys.filter(key => expected.has(key.url.slice(-68,-4))).length < expected.size) return;
-        await cache.put(marker,new Response(String(generation)));
-        for (const key of keys) {
-          if (key.url !== marker && !expected.has(key.url.slice(-68,-4))) await cache.delete(key);
-        }
-        for (const name of await caches.keys()) {
-          if (name.startsWith(legacyPrefix)) await caches.delete(name);
-          else if (name.startsWith(pwaPrefix) && !name.endsWith("era-packs")) {
-            const old = await caches.open(name);
-            for (const key of await old.keys())
-              if (/\/Build\/.*\.(data|wasm)\.unityweb$/.test(new URL(key.url).pathname)) await old.delete(key);
-          }
-        }
-      },null);
+      if (!launched || !cache || !cacheUsable || !expected.size || ready.size !== expected.size) return;
+      // The active worker knows which release can actually restart offline.
+      const release = new URL(files[0][0]).searchParams.get("v");
+      try { navigator.serviceWorker?.controller?.postMessage({type:"PARTS_READY", release}); } catch (_) {}
     };
   };
 })();

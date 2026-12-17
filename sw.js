@@ -1,5 +1,5 @@
 "use strict";
-const RELEASE = "a5b7d8c6659977c2f8fe789d9822415bd6ca6ca08da245ad3f6377b13208eb57";
+const RELEASE = "cf34070b805f0be4c55654efa188b95081c42951bd5c1b071321c95635dcec6d";
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = "tower-pwa-" + encodeURIComponent(SCOPE.pathname) + "-";
 const CACHE_NAME = PREFIX + RELEASE;
@@ -63,6 +63,50 @@ async function precache() {
 self.addEventListener("install", function (event) {
   event.waitUntil(precache().then(function () { return self.skipWaiting(); }));
 });
+// A normal update has publicationGeneration 0. Use the installed offline
+// inventory, independent of the flag used to reset player progress.
+async function installedList() {
+  const shell = await caches.open(CACHE_NAME);
+  const list = await (await shell.match(scopedUrl("offline-assets.json")))?.json();
+  return list?.release === RELEASE ? list : null;
+}
+async function pruneParts() {
+  const scope = encodeURIComponent(SCOPE.pathname);
+  const name = "ageward-parts-" + scope;
+  if (!await caches.has(name)) return;
+  const list = await installedList();
+  if (!Array.isArray(list?.startupParts) || !list.startupParts.length) return;
+  const parts = await caches.open(name);
+  const stored = new Set((await parts.keys()).map(key => key.url));
+  for (const path of list.startupParts) {
+    if (!/^Startup\/[a-f0-9]{64}\.bin$/.test(path) || !stored.delete(scopedUrl(path))) return;
+  }
+  // Only discard obsolete downloads once every required fragment is on disk.
+  for (const url of stored) {
+    if (url.startsWith(scopedUrl("Startup/")) && url.endsWith(".bin")) await parts.delete(url);
+  }
+  for (const key of await caches.keys()) {
+    if (key.startsWith("ageward-startup-" + scope + "-")) await caches.delete(key);
+  }
+}
+async function pruneEraPacks(cache) {
+  const list = await installedList();
+  if (!Array.isArray(list?.eraPacks)) return;
+  const files = await cache.keys();
+  const installed = new Set(files.map(key => scopedUrl(key.url)));
+  for (const path of list.eraPacks) {
+    if (!/^StreamingAssets\/Eras\/era-[0-3]-[0-9a-f]{20}\.bundle$/.test(path)) continue;
+    const url = scopedUrl(path);
+    if (!installed.has(url)) continue;
+    const prefix = url.slice(0, url.lastIndexOf("-") + 1);
+    for (const old of files)
+      if (old.url.startsWith(prefix) && scopedUrl(old.url) !== url) await cache.delete(old);
+  }
+}
+self.addEventListener("message", event => {
+  if (event.data?.type === "PARTS_READY" && event.data.release === RELEASE)
+    event.waitUntil(pruneParts().catch(() => {}));
+});
 self.addEventListener("activate", function (event) {
   event.waitUntil((async function () {
     // Keep one prior complete release so an already-open tab can still use its hashed assets.
@@ -78,6 +122,8 @@ self.addEventListener("activate", function (event) {
     old.sort(function (a, b) { return b.created - a.created; });
     for (const entry of old.slice(1)) await caches.delete(entry.name);
     await self.clients.claim();
+    await pruneParts().catch(() => {});
+    await caches.open(PACK_CACHE).then(pruneEraPacks).catch(() => {});
   })());
 });
 async function cachedFor(requestUrl, version) {
@@ -107,12 +153,11 @@ async function eraPack(request) {
     const cached = await cache.match(request, {ignoreSearch: true});
     if (cached) return cached;
   } catch (_) {}
-  const response = await fetch(request);
+  const response = await fetch(request, {cache: cache ? "no-store" : "default"});
   if (cache && usable(response)) {
     try {
       await cache.put(request, response.clone());
-      const files = await cache.keys();
-      for (const old of files.slice(0, Math.max(0, files.length - 16))) await cache.delete(old);
+      await pruneEraPacks(cache);
     } catch (_) {}
   }
   return response;
