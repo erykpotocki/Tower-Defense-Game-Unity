@@ -10,6 +10,10 @@
   const nativeAdd = window.addEventListener.bind(window);
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isPhoneStandalone = /iPhone|iPod/i.test(navigator.userAgent || "") &&
+    (navigator.standalone === true || window.matchMedia?.("(display-mode: standalone)")?.matches === true ||
+      window.matchMedia?.("(display-mode: fullscreen)")?.matches === true);
+  let appliedLayout = null;
   const state = { rotated: false, width: 1, height: 1, physicalWidth: 1, physicalHeight: 1,
     left: 0, right: 0, top: 0, bottom: 0 };
   let inputLayout = null;
@@ -21,8 +25,15 @@
   }
   function physicalLayout() {
     const visible = window.visualViewport;
-    return { width: Math.max(1, Math.round(visible?.width || window.innerWidth || root.clientWidth || 1)),
-      height: Math.max(1, Math.round(visible?.height || window.innerHeight || root.clientHeight || 1)) };
+    // Installed iPhone apps should follow the layout viewport, not transient sizes
+    // of the visual viewport as iOS displays/hides system gesture affordances.
+    // Continue using the visual viewport in browsers and during text entry.
+    const stablePhone = isPhoneStandalone && !inputLayout && !editable(document.activeElement);
+    const width = stablePhone ? (root.clientWidth || window.innerWidth || visible?.width)
+      : (visible?.width || window.innerWidth || root.clientWidth);
+    const height = stablePhone ? (root.clientHeight || window.innerHeight || visible?.height)
+      : (visible?.height || window.innerHeight || root.clientHeight);
+    return { width: Math.max(1, Math.round(width || 1)), height: Math.max(1, Math.round(height || 1)) };
   }
   function stableLayout() {
     const size = physicalLayout();
@@ -56,6 +67,9 @@
     state.height = Math.min(state.width, state.rotated ? size.width : size.height);
     state.top = Math.min(state.height / 2, state.rotated ? p.right : p.top);
     state.bottom = Math.min(state.height / 2, state.rotated ? p.left : p.bottom);
+    const layoutKey = [state.rotated,state.width,state.height,state.left,state.right,state.top,state.bottom,state.physicalWidth,state.physicalHeight].join(":");
+    if (appliedLayout === layoutKey) return true;
+    appliedLayout = layoutKey;
     viewport.style.left = (state.rotated ? 0 : state.left)+"px";
     viewport.style.top = (state.rotated ? state.left : 0)+"px";
     viewport.style.width = state.width+"px";
@@ -182,7 +196,9 @@
   wrapListeners(canvas); wrapListeners(window); wrapListeners(document);
 
   function requestLock(force) {
-    if (!screenInfo.orientation || typeof screenInfo.orientation.lock !== "function") return Promise.resolve(false);
+    // A Home Screen web app on iPhone cannot control the native orientation lock
+    // or Home indicator; do not retry an unsupported system request on each touch.
+    if (isPhoneStandalone || !screenInfo.orientation || typeof screenInfo.orientation.lock !== "function") return Promise.resolve(false);
     if (lockPending || (!force && Date.now()-lastLockAttempt<500)) return Promise.resolve(false);
     lastLockAttempt = Date.now(); lockPending = true;
     try {
